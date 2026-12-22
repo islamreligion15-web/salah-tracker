@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>متابعة الصلوات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5ef,#0e1716);--card:light-dark(#fff,#16211f);--ink:light-dark(#152220,#e9efe9);--mut:light-dark(#5d6b68,#9aaba7);--main:light-dark(#0f4c4a,#5fb3a8);--mainInk:light-dark(#fff,#08201e);--acc:light-dark(#c8553d,#ef8a6f);--line:light-dark(#e3e0d6,#26332f);--soft:light-dark(#e6efec,#1c2b28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--main);color:var(--mainInk);padding:calc(20px + env(safe-area-inset-top)) 0 26px}
+header h1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#logout{font-size:14px;font-weight:700;background:transparent;border:2px solid currentColor;border-radius:10px;min-height:40px;padding:0 10px}
+header h1{margin:0;font-size:34px;line-height:1.05;font-weight:800}
+.dnav{display:flex;align-items:center;gap:8px;margin-top:14px}
+.dnav button{background:transparent;border:2px solid currentColor;border-radius:12px;width:44px;height:44px;font-size:20px}
+.dinfo{flex:1;text-align:center}
+.dinfo b{display:block;font-size:20px}
+.dinfo small{opacity:.85;font-size:14px}
+.total{display:flex;align-items:baseline;gap:10px;margin-top:16px}
+.total strong{font-size:52px;line-height:1;font-weight:800}
+.total span{font-size:16px;opacity:.9}
+.bar{height:10px;background:color-mix(in srgb,currentColor 25%,transparent);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+nav.tabs{display:flex;gap:6px;margin:16px 0}
+nav.tabs button{flex:1;min-height:44px;border:2px solid var(--main);background:transparent;border-radius:12px;font-weight:700;color:var(--main)}
+nav.tabs button[aria-pressed=true]{background:var(--main);color:var(--mainInk)}
+#status{font-size:14px;color:var(--mut);text-align:center;margin:8px 0}
+#status.err{color:var(--acc);font-weight:700}
+</style>
+<style>
+#auth{position:fixed;inset:0;background:var(--main);color:var(--mainInk);z-index:9;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+#auth form{width:100%;max-width:380px}
+#auth h2{font-size:36px;margin:0 0 6px;line-height:1.1}
+#auth p{margin:0 0 18px;opacity:.9}
+#auth input{display:block;width:100%;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:0;margin-bottom:10px;background:#fff;color:#152220}
+#auth .btn{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;margin-top:4px}
+#auth .lnk{background:none;border:0;color:inherit;text-decoration:underline;min-height:44px;font-size:15px}
+#amsg{min-height:1.5em;font-weight:700;margin-top:8px}
+</style>
+<section id="auth" hidden><form id="aform" novalidate>
+<h2>متابعة الصلوات</h2><p id="asub">سجّل دخولك لتُحفظ صلواتك في حسابك.</p>
+<input id="aname" type="text" placeholder="الاسم" autocomplete="name" hidden>
+<input id="aemail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" dir="ltr" required>
+<input id="apass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password" dir="ltr" required>
+<button class="btn" id="asubmit" type="submit">دخول</button>
+<div style="display:flex;justify-content:space-between"><button type="button" class="lnk" id="aswitch">ليس لديك حساب؟ أنشئ حساباً</button><button type="button" class="lnk" id="areset">نسيت كلمة المرور</button></div>
+<div id="amsg" role="status"></div>
+</form></section>
+<header><div class="wrap" style="padding-bottom:0">
+<h1>متابعة الصلوات <button id="logout" hidden>خروج</button></h1>
+<div class="dnav">
+<button id="next" aria-label="اليوم التالي">›</button>
+<div class="dinfo"><b id="dname"></b><small id="ddate"></small></div>
+<button id="prev" aria-label="اليوم السابق">‹</button>
+</div>
+<div class="total"><strong id="dtotal">0</strong><span>من 100 · <span id="wk"></span></span></div>
+<div class="bar"><i id="dbar"></i></div>
+</div></header>
+
+<div class="wrap">
+<div id="status">جارٍ تحميل بياناتك…</div>
+<style>
+#debts{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;margin:12px 0}
+#debts h2{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between}
+#debts h2 span{color:var(--acc)}
+#dlist{list-style:none;margin:0;padding:0}
+#dlist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+#dlist li.none{color:var(--mut);border:0}
+#dlist button{min-height:44px;border:0;border-radius:10px;background:var(--main);color:var(--mainInk);padding:0 12px;font-weight:700;flex:none}
+</style>
+<section id="debts"><h2>ديون الصلوات <span id="dcount">0</span></h2><ul id="dlist"></ul></section>
+<nav class="tabs">
+<button data-v="day" aria-pressed="true">اليوم</button>
+<button data-v="week" aria-pressed="false">الأسبوع</button>
+<button data-v="log" aria-pressed="false">السجل</button>
+</nav>
+
+<style>
+.pr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.pr h3{margin:0 0 10px;display:flex;justify-content:space-between;font-size:19px}
+.pr h3 em{font-style:normal;color:var(--main);font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.opts button{min-height:48px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-size:15px;line-height:1.2;padding:4px}
+.opts button b{display:block;font-size:17px}
+.opts button[aria-pressed=true]{background:var(--main);color:var(--mainInk);border-color:var(--main)}
+.custom{display:flex;gap:6px;margin-top:8px;align-items:center;font-size:15px;color:var(--mut)}
+.custom input{width:90px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.extra label{display:flex;align-items:center;gap:8px;min-height:44px;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:16px}
+.extra input{width:22px;height:22px;accent-color:var(--main)}
+h2{font-size:22px;margin:22px 0 10px}
+.note{font-size:14px;color:var(--mut)}
+</style>
+<section id="v-day">
+<div id="prayers"></div>
+<h2>السنن والأذكار</h2>
+<p class="note">لا تدخل في حساب المعدل.</p>
+<div class="extra" id="extras"></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:700}
+td.n{font-weight:800;color:var(--main)}
+tr.today td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.big{display:flex;align-items:baseline;gap:10px;margin:14px 0}
+.big strong{font-size:44px;color:var(--main);line-height:1}
+.rows .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rows .r small{display:block;color:var(--mut);font-size:13px}
+.rows .t{height:16px;background:var(--soft);border-radius:8px;overflow:hidden}
+.rows .t i{display:block;height:100%;background:var(--main)}
+.rows .r.open .t i{background:var(--acc);opacity:.6}
+.rows .v{font-weight:800;text-align:start}
+</style>
+<section id="v-week" hidden>
+<h2 id="wtitle"></h2>
+<div class="big"><strong id="wavg">—</strong><span id="wstate"></span></div>
+<table><thead><tr><th>اليوم</th><th>فجر</th><th>ظهر</th><th>عصر</th><th>مغرب</th><th>عشاء</th><th>المجموع</th></tr></thead><tbody id="wbody"></tbody></table>
+</section>
+
+<section id="v-log" hidden>
+<h2>معدلات الأسابيع</h2>
+<p class="note">يُحفظ معدل الأسبوع هنا عند اكتمال درجاته كلها. الأسبوع الجاري يظهر بلون مختلف بمعدله الحالي.</p>
+<div class="rows" id="log"></div>
+</section>
+</div>
+
+<script type="module">
+import {FIREBASE_CONFIG} from "./firebase-config.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,doc,setDoc,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+{
+const P=[["f","الفجر"],["d","الظهر"],["a","العصر"],["m","المغرب"],["i","العشاء"]];
+const O=[[20,"جماعة",""],[15,"في الوقت",""],[10,"متأخرة",""],[0,"قضاء","q"],[0,"فاتت","m"]];
+const X=[["rw","السنن الرواتب"],["wt","الوتر"],["am","أذكار الصباح"],["pm","أذكار المساء"],["qr","ورد القرآن"],["dh","الضحى"]];
+const ORD=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون"];
+const DN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const ANCHOR=new Date(2026,11,18);
+const $=id=>document.getElementById(id);
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const wIdx=d=>Math.floor(Math.round((d-ANCHOR)/864e5)/7);
+const firstW=()=>{let m=0;for(const k in data){if(P.some(([p])=>typeof data[k][p]==="number"))m=Math.min(m,wIdx(parse(k)))}return m};
+const wName=n=>{const i=n-firstW();return "الأسبوع "+(ORD[i]||String(i+1))};
+const wStart=n=>addD(ANCHOR,n*7);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let hijri;try{hijri=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"})}catch(e){}
+const greg=new Intl.DateTimeFormat("ar-u-nu-latn",{day:"numeric",month:"long",year:"numeric"});
+
+const data={};let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate());
+let view="day",db=null,ready=false;
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dayOf=k=>data[k]||{};
+const sum=r=>P.reduce((s,[p])=>s+(typeof r[p]==="number"?r[p]:0),0);
+const filled=r=>P.filter(([p])=>typeof r[p]==="number").length;
+
+function weekInfo(n){
+  let s=0,c=0;const days=[];
+  for(let j=0;j<7;j++){const d=addD(wStart(n),j),r=dayOf(key(d));s+=sum(r);c+=filled(r);days.push([d,r])}
+  return{days,avg:Math.round(s/7/10*10)/10,complete:c===35,count:c};
+}
+
+function status(t,err){const s=$("status");s.textContent=t;s.className=err?"err":"";s.hidden=!t}
+
+function renderHead(){
+  const k=key(cur),r=dayOf(k),t=sum(r);
+  $("dname").textContent=DN[cur.getDay()]+(+cur===+today()?" (اليوم)":"");
+  $("ddate").textContent=greg.format(cur)+(hijri?" · "+hijri.format(cur):"");
+  $("dtotal").textContent=t;$("dbar").style.width=t+"%";
+  $("wk").textContent=wName(wIdx(cur));
+  $("next").disabled=+cur>=+today();$("next").style.opacity=$("next").disabled?.35:1;
+}
+
+function renderDay(){
+  const r=dayOf(key(cur));
+  $("prayers").innerHTML=P.map(([p,n])=>{
+    const v=r[p],st=r["s_"+p]||"",isStd=!!st||[20,15,10].includes(v);
+    return `<div class="pr"><h3>${n}<em>${typeof v==="number"?v+" / 20":"—"}</em></h3>
+    <div class="opts">${O.map(([s,l,t])=>`<button data-p="${p}" data-s="${s}" data-t="${t}" aria-pressed="${v===s&&(t?(st===t||(t==="m"&&st==="md")):!st)}"><b>${s}</b>${l}</button>`).join("")}
+    <button data-p="${p}" data-s="" aria-pressed="false"><b>×</b>مسح</button></div>
+    <div class="custom">درجة أخرى: <input type="number" inputmode="decimal" min="0" max="20" step="0.5" id="c-${p}" data-p="${p}" value="${typeof v==="number"&&!isStd?v:""}" aria-label="درجة أخرى لصلاة ${n}"></div></div>`}).join("");
+  $("extras").innerHTML=X.map(([x,l])=>`<label><input type="checkbox" data-x="${x}" ${r[x]?"checked":""}>${l}</label>`).join("");
+}
+
+function renderWeek(){
+  const n=wIdx(cur),w=weekInfo(n);
+  $("wtitle").textContent=wName(n)+" · يبدأ "+greg.format(wStart(n));
+  $("wavg").textContent=w.count?w.avg:"—";
+  $("wstate").textContent=w.complete?"من 10 · مكتمل":"من 10 · لم يكتمل ("+w.count+" من 35)";
+  $("wbody").innerHTML=w.days.map(([d,r])=>`<tr class="${+d===+cur?"today":""}" data-k="${key(d)}"><td>${DN[d.getDay()]}</td>${P.map(([p])=>`<td>${typeof r[p]==="number"?esc(r[p]):"·"}</td>`).join("")}<td class="n">${sum(r)}</td></tr>`).join("");
+}
+
+function renderLog(){
+  const last=Math.max(0,wIdx(today()));let h="";
+  const fw=firstW();for(let n=last;n>=fw;n--){const w=weekInfo(n);
+    h+=`<div class="r ${w.complete?"":"open"}"><div>${wName(n)}<small>${greg.format(wStart(n))}${w.complete?"":" · جارٍ"}</small></div><div class="t"><i style="width:${w.count?w.avg*10:0}%"></i></div><div class="v">${w.count?w.avg:"—"}</div></div>`}
+  $("log").innerHTML=h;
+}
+
+function render(){renderHead();renderDebts();if(view==="day")renderDay();if(view==="week")renderWeek();if(view==="log")renderLog()}
+
+let pending=Promise.resolve(),uid=null;
+function save(k){
+  if(!db||!uid||!ready){status("لم يُحفظ: انتظر اكتمال التحميل ثم أعد المحاولة.",true);return}
+  const obj=Object.assign({},data[k]);
+  pending=pending.then(()=>setDoc(doc(db,"users",uid,"days",k),obj)).then(()=>status("")).catch(()=>status("تعذّر الحفظ، تحقق من الاتصال وأعد المحاولة.",true));
+}
+function setVal(p,v,t){const k=key(cur);data[k]=Object.assign({},data[k]);delete data[k]["s_"+p];if(v===null)delete data[k][p];else{data[k][p]=v;if(t)data[k]["s_"+p]=t}save(k);render()}
+function renderDebts(){
+  const L=[];for(const k of Object.keys(data).sort())for(const[p,n]of P)if(data[k]["s_"+p]==="m")L.push([k,p,n]);
+  $("dcount").textContent=L.length;
+  $("dlist").innerHTML=L.length?L.map(([k,p,n])=>{const d=parse(k);return `<li><span><b>${n}</b> · ${DN[d.getDay()]} ${greg.format(d)}</span><button data-dk="${k}" data-dp="${p}">تم قضاؤها</button></li>`}).join(""):'<li class="none">لا ديون عليك، الحمد لله.</li>';
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.p){if(!ready)return;const s=b.dataset.s;setVal(b.dataset.p,s===""?null:Number(s),b.dataset.t||"");return}
+  if(b.dataset.dk){if(!ready)return;const k=b.dataset.dk;data[k]=Object.assign({},data[k],{["s_"+b.dataset.dp]:"md"});save(k);render();return}
+  if(b.dataset.v){view=b.dataset.v;document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));["day","week","log"].forEach(v=>$("v-"+v).hidden=v!==view);render();return}
+  if(b.id==="prev"){cur=addD(cur,-1);render()}
+  if(b.id==="next"&&+cur<+today()){cur=addD(cur,1);render()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;if(!ready)return;
+  if(t.dataset.x){const k=key(cur);data[k]=Object.assign({},data[k],{[t.dataset.x]:t.checked});save(k);return}
+  if(t.dataset.p&&t.type==="number"){if(t.value===""){return}let v=Math.max(0,Math.min(20,Number(t.value)));if(isNaN(v))return;setVal(t.dataset.p,v,"")}
+});
+document.addEventListener("click",e=>{const tr=e.target.closest("#wbody tr");if(tr){cur=parse(tr.dataset.k);if(+cur>+today())cur=today();document.querySelector('nav.tabs button[data-v=day]').click()}});
+
+render();
+let timer,unsub=null,mode="in";
+const AE={"auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/user-not-found":"لا يوجد حساب بهذا البريد.","auth/email-already-in-use":"هذا البريد مسجّل مسبقاً، سجّل الدخول به.","auth/weak-password":"كلمة المرور قصيرة، اجعلها 6 أحرف على الأقل.","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/network-request-failed":"لا يوجد اتصال بالإنترنت.","auth/too-many-requests":"محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة."};
+const amsg=t=>$("amsg").textContent=t;
+let auth;
+if(!FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.startsWith("ضع")){status("إعدادات Firebase لم تُضف بعد في ملف firebase-config.js.",true)}
+else{
+  const app=initializeApp(FIREBASE_CONFIG);
+  auth=getAuth(app);setPersistence(auth,browserLocalPersistence).catch(()=>{});
+  db=initializeFirestore(app,{localCache:persistentLocalCache()});
+  onAuthStateChanged(auth,u=>{
+    if(unsub){unsub();unsub=null}
+    for(const k in data)delete data[k];ready=false;
+    if(!u){uid=null;$("auth").hidden=false;$("logout").hidden=true;render();return}
+    uid=u.uid;$("auth").hidden=true;$("logout").hidden=false;status("جارٍ تحميل بياناتك…");
+    clearTimeout(timer);timer=setTimeout(()=>{if(!ready)status("التحميل يأخذ وقتاً أطول من المعتاد… تحقق من الاتصال.",true)},10000);
+    unsub=onSnapshot(collection(db,"users",uid,"days"),{includeMetadataChanges:false},snap=>{
+      for(const d of snap.docs)data[d.id]=Object.assign({},d.data());
+      ready=true;clearTimeout(timer);status("");
+      if(!document.activeElement||document.activeElement.type!=="number")render();
+    },()=>{clearTimeout(timer);status("تعذّر تحميل البيانات، تحقق من الاتصال وأعد فتح التطبيق.",true)});
+  });
+}
+$("aswitch").addEventListener("click",()=>{mode=mode==="in"?"up":"in";const up=mode==="up";$("aname").hidden=!up;$("asubmit").textContent=up?"إنشاء الحساب":"دخول";$("aswitch").textContent=up?"لديك حساب؟ سجّل الدخول":"ليس لديك حساب؟ أنشئ حساباً";$("apass").autocomplete=up?"new-password":"current-password";amsg("")});
+$("aform").addEventListener("submit",async e=>{e.preventDefault();if(!auth)return;const em=$("aemail").value.trim(),pw=$("apass").value;amsg("لحظة…");
+  try{if(mode==="up"){const c=await createUserWithEmailAndPassword(auth,em,pw);const n=$("aname").value.trim();if(n)await updateProfile(c.user,{displayName:n})}else await signInWithEmailAndPassword(auth,em,pw);amsg("");$("apass").value=""}
+  catch(x){amsg(AE[x.code]||"حدث خطأ، أعد المحاولة.")}});
+$("areset").addEventListener("click",async()=>{if(!auth)return;const em=$("aemail").value.trim();if(!em){amsg("اكتب بريدك الإلكتروني أولاً.");return}try{await sendPasswordResetEmail(auth,em);amsg("أرسلنا رابط تغيير كلمة المرور إلى بريدك.")}catch(x){amsg(AE[x.code]||"حدث خطأ، أعد المحاولة.")}});
+$("logout").addEventListener("click",()=>auth&&signOut(auth));
+}
+</script>
+</body>
+</html>

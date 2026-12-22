@@ -1,0 +1,6 @@
+{
+  "appId": "com.abufiras.salahtracker",
+  "appName": "متابعة الصلوات",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
