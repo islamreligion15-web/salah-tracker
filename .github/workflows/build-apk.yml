@@ -1,4 +1,4 @@
-name: Build APK
+name: Build app
 on:
   push:
     branches: [main]
@@ -8,29 +8,40 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-      - run: npm install
-      - run: npx cap add android
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
       - run: npx cap sync android
-      - name: Build debug APK
+      - name: Prepare signing key
+        if: env.KEYSTORE_PASSWORD != ''
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/app/release.jks.enc -out android/app/release.jks -pass env:KEYSTORE_PASSWORD
+      - name: Build APK and AAB
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk salah-tracker.apk
+        run: chmod +x gradlew && ./gradlew assembleRelease bundleRelease
+      - name: Collect files
+        run: |
+          mkdir out
+          cp android/app/build/outputs/apk/release/*.apk out/salah-tracker.apk
+          cp android/app/build/outputs/bundle/release/*.aab out/salah-tracker.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: salah-tracker-apk
-          path: salah-tracker.apk
+          name: salah-tracker
+          path: out/
       - uses: softprops/action-gh-release@v2
+        if: env.KEYSTORE_PASSWORD != ''
         with:
-          tag_name: build-${{ github.run_number }}
-          name: متابعة الصلوات - نسخة ${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}
+          name: متابعة الصلوات 1.0.${{ github.run_number }}
           make_latest: true
-          files: salah-tracker.apk
+          files: out/salah-tracker.apk

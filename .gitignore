@@ -1,2 +1,4 @@
 node_modules/
-android/
+android/app/release.jks
+*.apk
+*.aab

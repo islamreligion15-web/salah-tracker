@@ -1,8 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function score(d, p) { return !(p in d) || (d[p] is number && d[p] >= 0 && d[p] <= 20); }
+    function st(d, p) { return !(('s_' + p) in d) || d['s_' + p] in ['q', 'm', 'md']; }
+    function kd(d, p) { return !(('k_' + p) in d) || d['k_' + p] in ['j', 't', 'l']; }
+    function ok(d, p) { return score(d, p) && st(d, p) && kd(d, p); }
+    function bool(d, x) { return !(x in d) || d[x] is bool; }
+    function validDay(d) {
+      return d.keys().hasOnly(['f','d','a','m','i','s_f','s_d','s_a','s_m','s_i','k_f','k_d','k_a','k_m','k_i','rw','wt','dh','qr','am','pm'])
+        && ok(d,'f') && ok(d,'d') && ok(d,'a') && ok(d,'m') && ok(d,'i')
+        && bool(d,'rw') && bool(d,'wt') && bool(d,'dh') && bool(d,'qr') && bool(d,'am') && bool(d,'pm');
+    }
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && request.resource.data.keys().hasOnly(['settings'])
+        && request.resource.data.settings is map && request.resource.data.settings.keys().size() < 10;
+      match /days/{day} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && validDay(request.resource.data);
+      }
     }
   }
 }

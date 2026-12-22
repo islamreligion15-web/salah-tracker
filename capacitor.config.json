@@ -2,5 +2,10 @@
   "appId": "com.abufiras.salahtracker",
   "appName": "متابعة الصلوات",
   "webDir": "www",
-  "server": { "androidScheme": "https" }
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] },
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#1f4d3a", "showSpinner": false },
+    "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#1f4d3a" }
+  }
 }
