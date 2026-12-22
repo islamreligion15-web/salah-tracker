@@ -1,8 +1,12 @@
 [hidden]{display:none!important}
+@font-face{font-family:"Kufi";font-weight:400;font-display:swap;src:url(fonts/kufi-400.woff2) format("woff2")}
+@font-face{font-family:"Kufi";font-weight:700;font-display:swap;src:url(fonts/kufi-700.woff2) format("woff2")}
+@font-face{font-family:"Kufi";font-weight:800;font-display:swap;src:url(fonts/kufi-800.woff2) format("woff2")}
+
 :root{color-scheme:light;--bg:#f6f4ee;--card:#fff;--ink:#16231f;--mut:#5f6d69;--main:#1f4d3a;--mainInk:#fff;--gold:#c9962f;--goldS:#e2b552;--line:#e4e0d4;--soft:#eaf0ec;--danger:#b3412b}
 :root.dark{color-scheme:dark;--bg:#0e1614;--card:#16211e;--ink:#e8eee9;--mut:#98a9a4;--main:#3f8a6b;--mainInk:#fff;--gold:#e2b552;--goldS:#e2b552;--line:#26332f;--soft:#1d2b27;--danger:#e0705a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Kufi","Noto Kufi Arabic","Noto Sans Arabic",Tahoma,sans-serif}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -94,7 +98,7 @@ td.m{color:var(--danger);font-weight:700}
 
 .fld{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;border-top:1px solid var(--line);font-size:16px}
 .card h2+.fld{border-top:0}
-.fld input[type=number],.fld select{width:9em;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.fld input[type=number],.fld select{padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
 .sw{width:24px;height:24px;accent-color:var(--main)}
 textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px;font-size:14px;margin-top:8px}
 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;margin-top:6px}
@@ -106,3 +110,21 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;f
 #dlg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
 .dbox{background:var(--card);border-radius:16px;padding:18px;max-width:380px;width:100%}
 .dbox .row button{flex:1}
+
+.pr.now{border:2px solid var(--gold)}
+.pr h3 .tag{font-size:12px;background:var(--gold);color:#16231f;border-radius:10px;padding:1px 8px;margin-inline-start:6px;font-weight:700}
+#old .orow{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+#old .orow:first-of-type{border-top:0}
+#old .orow small{display:block;color:var(--mut);font-size:12px}
+#old .t{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}#old .t i{display:block;height:100%;background:var(--main)}
+#old button{min-height:42px;border:0;border-radius:10px;background:var(--main);color:#fff;padding:0 10px;font-weight:700}
+.oset{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.oset label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);text-align:center}
+.oset input{width:100%;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;text-align:center}
+#onb{position:fixed;inset:0;z-index:25;background:var(--main);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 26px calc(24px + env(safe-area-inset-bottom));text-align:center}
+#onb h2{font-size:26px;margin:14px 0 8px}#onb p{opacity:.92;line-height:1.8;margin:0 0 22px}
+#onb .ic{font-size:0;width:84px;height:84px;margin:0 auto;border-radius:22px;background:#173d2d;display:flex;align-items:center;justify-content:center}
+#onb .ic svg{width:52px;height:52px;fill:none;stroke:#e2b552;stroke-width:2;stroke-linecap:round}
+#onb .dots{display:flex;gap:8px;justify-content:center;margin:0 0 20px}#onb .dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35)}#onb .dots i.on{background:#e2b552;width:22px}
+#onb .btn{min-height:52px;border:0;border-radius:12px;background:#e2b552;color:#16231f;font-weight:800;font-size:18px;width:100%}
+#onb .lnk{color:#fff;margin-top:6px;justify-content:center;width:100%}

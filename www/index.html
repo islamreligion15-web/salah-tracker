@@ -42,6 +42,7 @@
     <div class="total"><strong id="dtotal">0</strong><span>من 100</span><div class="bar"><i id="dbar"></i></div></div>
     <section id="debts" class="card"><h2>ديون الصلوات <span id="dcount" class="badge">0</span></h2><ul id="dlist"></ul><button id="payall" class="sec" hidden>قضيت الكل</button></section>
     <div id="prayers"></div>
+    <section id="old" class="card" hidden><h2>قضاء الفوائت القديمة</h2><div id="olist"></div></section>
     <h2 class="sh">السنن والأذكار <small>لا تدخل في المعدل</small></h2>
     <div class="extra" id="extras"></div>
   </section>
@@ -90,11 +91,19 @@
       <label class="fld">تذكير مسائي بالديون <input type="checkbox" id="s-rdebt" class="sw"></label>
     </div>
     <div class="card">
+      <h2>قضاء الفوائت القديمة</h2>
+      <p class="mut small">إن كانت عليك صلوات فائتة من سنوات سابقة، فاكتب عددها التقريبي لكل صلاة، ثم سجّل ما تقضيه منها يومياً من شاشة اليوم.</p>
+      <div class="oset"><label>الفجر<input type="number" min="0" max="50000" inputmode="numeric" id="o-f"></label><label>الظهر<input type="number" min="0" max="50000" inputmode="numeric" id="o-d"></label><label>العصر<input type="number" min="0" max="50000" inputmode="numeric" id="o-a"></label><label>المغرب<input type="number" min="0" max="50000" inputmode="numeric" id="o-m"></label><label>العشاء<input type="number" min="0" max="50000" inputmode="numeric" id="o-i"></label></div>
+      <button class="sec" id="osave">حفظ الأعداد</button>
+    </div>
+    <div class="card">
       <h2>الموقع ومواقيت الصلاة</h2>
       <p class="mut" id="locinfo"></p>
       <button class="sec" id="locnow">تحديث الموقع الآن</button>
       <label class="fld">أو اختر مدينة <select id="s-city"><option value="">—</option></select></label>
-      <p class="mut small">طريقة الحساب: تقويم أم القرى.</p>
+      <label class="fld">طريقة الحساب <select id="s-method"><option value="UmmAlQura">أم القرى (السعودية)</option><option value="MuslimWorldLeague">رابطة العالم الإسلامي</option><option value="Egyptian">الهيئة المصرية العامة للمساحة</option><option value="Karachi">جامعة العلوم الإسلامية بكراتشي</option><option value="Dubai">الإمارات</option><option value="Kuwait">الكويت</option><option value="Qatar">قطر</option><option value="Turkey">تركيا (ديانت)</option><option value="NorthAmerica">أمريكا الشمالية (ISNA)</option><option value="MoonsightingCommittee">لجنة رؤية الهلال</option></select></label>
+      <label class="fld">وقت العصر <select id="s-madhab"><option value="shafi">الجمهور (ظل المثل)</option><option value="hanafi">الحنفية (ظل المثلين)</option></select></label>
+      <label class="fld">تعديل التاريخ الهجري <select id="s-hadj"><option value="-2">−2 يوم</option><option value="-1">−1 يوم</option><option value="0">بدون تعديل</option><option value="1">+1 يوم</option><option value="2">+2 يوم</option></select></label>
     </div>
     <div class="card">
       <h2>بياناتي</h2>
@@ -122,6 +131,7 @@
   <button data-v="settings" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>الإعدادات</button>
 </nav>
 
+<section id="onb" hidden></section>
 <div id="dlg" hidden><div class="dbox"><p id="dlgt"></p><div class="row"><button class="danger" id="dlgok">تأكيد</button><button class="sec" id="dlgno">إلغاء</button></div></div></div>
 <script type="module" src="app.js"></script>
 </body>
