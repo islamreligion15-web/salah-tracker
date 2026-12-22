@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile, GoogleAuthProvider, signInWithCredential, deleteUser } from "firebase/auth";
 import { initializeFirestore, persistentLocalCache, doc, setDoc, getDocs, deleteDoc, collection, onSnapshot, writeBatch } from "firebase/firestore";
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
 import { Geolocation } from "@capacitor/geolocation";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -56,14 +56,20 @@ function timesFor(d) { if (!loc) return null; const pt = new PrayerTimes(new Coo
 function nextPrayer() { const now = new Date(); for (const off of [0, 1]) { const t = timesFor(addD(today(), off)); if (!t) return null; for (const [p, n, a] of P) if (t[a] > now) return { n, at: t[a] }; } return null; }
 function renderNext() { const np = nextPrayer(); if (!np) { $("next").innerHTML = '<span>فعّل الموقع لعرض المواقيت</span>'; return; } const ms = np.at - new Date(), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); $("next").innerHTML = `<span>${esc(np.n)} الساعة ${fmtT(np.at)}</span><strong>${h ? h + ":" + pad(m) : m + " د"}</strong>`; }
 
-async function revCity(lat, lng) { try { const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=ar`); const j = await r.json(); return j.city || j.locality || j.principalSubdivision || ""; } catch (e) { return ""; } }
+async function getJSON(url) { if (Capacitor.isNativePlatform()) { const r = await CapacitorHttp.get({ url, headers: { "User-Agent": "IlzamSalatak/1.0 (Android)", "Accept-Language": "ar" }, connectTimeout: 8000, readTimeout: 8000 }); return typeof r.data === "string" ? JSON.parse(r.data) : r.data; } const r = await fetch(url); return r.json(); }
+function nearCity(lat, lng) { let b = null; for (const c of CITIES) { const d = dist({ lat, lng }, { lat: c[1], lng: c[2] }); if (!b || d < b[1]) b = [c[0], d]; } return b && b[1] < 60 ? b[0] : ""; }
+async function revCity(lat, lng) {
+  try { const j = await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=ar`); const c = j.city || j.locality || j.principalSubdivision; if (c) return c; } catch (e) { }
+  try { const j = await getJSON(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10&accept-language=ar`); const a = j.address || {}; const c = a.city || a.town || a.village || a.county || a.state; if (c) return c; } catch (e) { }
+  return nearCity(lat, lng);
+}
 function dist(a, b) { const R = 6371, t = x => x * Math.PI / 180, dl = t(b.lat - a.lat), dg = t(b.lng - a.lng); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 async function updateLocation(force) {
   try {
     if (Capacitor.isNativePlatform()) { const p = await Geolocation.checkPermissions(); if (p.coarseLocation !== "granted" && p.location !== "granted") { const r = await Geolocation.requestPermissions({ permissions: ["coarseLocation"] }); if (r.coarseLocation !== "granted" && r.location !== "granted") return; } }
     const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 15000, maximumAge: 30 * 60000 });
     const n = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    if (!force && loc && !loc.manual && dist(loc, n) < 5) return;
+    if (!force && loc && !loc.manual && loc.city && loc.city !== "موقعك الحالي" && dist(loc, n) < 5) return;
     n.city = await revCity(n.lat, n.lng) || (loc && loc.city) || "موقعك الحالي";
     loc = n; LS.set("loc", loc); renderHeader(); renderSettings(); scheduleReminders();
   } catch (e) { if (force) status("تعذّر تحديد الموقع. تأكد من تشغيل خدمة الموقع، أو اختر مدينتك من الإعدادات."); }
