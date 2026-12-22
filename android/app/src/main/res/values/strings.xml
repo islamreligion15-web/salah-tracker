@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">متابعة الصلوات</string>
-    <string name="title_activity_main">متابعة الصلوات</string>
+    <string name="app_name">الزم صلاتك</string>
+    <string name="title_activity_main">الزم صلاتك</string>
     <string name="package_name">com.abufiras.salahtracker</string>
     <string name="custom_url_scheme">com.abufiras.salahtracker</string>
 </resources>

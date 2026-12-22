@@ -81,7 +81,7 @@ async function doSchedule() {
     const list = [], now = new Date();
     for (let o = 0; o < 7; o++) {
       const d = addD(today(), o), t = timesFor(d), k = key(d);
-      if (settings.remind.on) P.forEach(([p, n, a], i) => { const at = new Date(t[a].getTime() + settings.remind.after * 6e4); if (at > now && !isNum(dayOf(k)[p])) list.push({ id: o * 10 + i + 1, title: "متابعة الصلوات", body: `هل صليت ${n}؟ سجّلها الآن`, schedule: { at, allowWhileIdle: true }, smallIcon: "ic_stat_icon" }); });
+      if (settings.remind.on) P.forEach(([p, n, a], i) => { const at = new Date(t[a].getTime() + settings.remind.after * 6e4); if (at > now && !isNum(dayOf(k)[p])) list.push({ id: o * 10 + i + 1, title: "الزم صلاتك", body: `هل صليت ${n}؟ سجّلها الآن`, schedule: { at, allowWhileIdle: true }, smallIcon: "ic_stat_icon" }); });
       if (settings.remind.debt && o === 0) { const nDebt = debts().length; const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21, 0); if (nDebt && at > now) list.push({ id: 99, title: "ديون الصلوات", body: `عليك ${nDebt} من الصلوات لم تُقضَ بعد`, schedule: { at, allowWhileIdle: true }, smallIcon: "ic_stat_icon" }); }
     }
     if (list.length) await LocalNotifications.schedule({ notifications: list });
